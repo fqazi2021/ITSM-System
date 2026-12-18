@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
 using ServiceDesk.Web.Components;
 using ServiceDesk.Web.Data;
 using ServiceDesk.Web.Services;
@@ -18,11 +19,11 @@ builder.Services.AddDbContextFactory<AppDbContext>(o => o.UseNpgsql(connectionSt
 builder.Services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
-    {
-        o.Password.RequireNonAlphanumeric = false;
-        o.Password.RequiredLength = 6;
-        o.SignIn.RequireConfirmedAccount = false;
-    })
+{
+    o.Password.RequireNonAlphanumeric = false;
+    o.Password.RequiredLength = 6;
+    o.SignIn.RequireConfirmedAccount = false;
+})
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
@@ -49,7 +50,6 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -59,13 +59,13 @@ app.UseAntiforgery();
 app.MapPost("/account/login", async (
     [FromForm] string email, [FromForm] string password, [FromForm] string? returnUrl,
     SignInManager<ApplicationUser> signIn) =>
-{
-    var result = await signIn.PasswordSignInAsync(email?.Trim() ?? "", password ?? "", isPersistent: true, lockoutOnFailure: false);
-    var target = !string.IsNullOrEmpty(returnUrl) && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//") ? returnUrl : "/";
-    return result.Succeeded
-        ? Results.LocalRedirect(target)
-        : Results.Redirect("/login?error=1&returnUrl=" + Uri.EscapeDataString(target));
-});
+    {
+        var result = await signIn.PasswordSignInAsync(email?.Trim() ?? "", password ?? "", isPersistent: true, lockoutOnFailure: false);
+        var target = !string.IsNullOrEmpty(returnUrl) && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//") ? returnUrl : "/";
+        return result.Succeeded
+            ? Results.LocalRedirect(target)
+            : Results.Redirect("/login?error=1&returnUrl=" + Uri.EscapeDataString(target));
+    });
 
 app.MapGet("/account/logout", async (SignInManager<ApplicationUser> signIn) =>
 {

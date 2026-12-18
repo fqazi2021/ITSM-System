@@ -1,12 +1,3 @@
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\EmbeddedAttribute.cs
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ValidatableTypeAttribute.cs
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.csproj.AssemblyReference.cache
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\rpswa.dswa.cache.json
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.GeneratedMSBuildEditorConfig.editorconfig
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.AssemblyInfoInputs.cache
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.AssemblyInfo.cs
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.csproj.CoreCompileInputs.cache
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.MvcApplicationPartsAssemblyInfo.cache
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\appsettings.json
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\package-lock.json
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\ServiceDesk.Web.staticwebassets.runtime.json
@@ -39,6 +30,8 @@ E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\Microsoft.VisualStudio.SolutionPersistence.dll
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\Mono.TextTemplating.dll
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\Newtonsoft.Json.dll
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\Npgsql.dll
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\Npgsql.EntityFrameworkCore.PostgreSQL.dll
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\System.CodeDom.dll
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\System.Composition.AttributedModel.dll
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\System.Composition.Convention.dll
@@ -110,6 +103,16 @@ E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\EmbeddedAttribute.cs
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ValidatableTypeAttribute.cs
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.csproj.AssemblyReference.cache
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\rpswa.dswa.cache.json
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.GeneratedMSBuildEditorConfig.editorconfig
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.AssemblyInfoInputs.cache
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.AssemblyInfo.cs
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.csproj.CoreCompileInputs.cache
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.MvcApplicationPartsAssemblyInfo.cache
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.sourcelink.json
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\rjimswa.dswa.cache.json
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
@@ -170,5 +173,3 @@ E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.pdb
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.genruntimeconfig.cache
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ref\ServiceDesk.Web.dll
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\Npgsql.dll
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\bin\Debug\net10.0\Npgsql.EntityFrameworkCore.PostgreSQL.dll
