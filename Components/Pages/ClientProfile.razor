@@ -1,0 +1,88 @@
+@page "/clients/{Id:int}"
+@attribute [Authorize(Roles = Roles.Internal)]
+@inject InsightService Insights
+
+@if (loading)
+{
+    <FluentProgressRing />
+}
+else if (data is null)
+{
+    <h1>Client not found</h1>
+    <p><a href="/clients">← Back to clients</a></p>
+}
+else
+{
+    <div class="page-header">
+        <div>
+            <a href="/clients" class="small">← Clients</a>
+            <h1>@data.Client.Name</h1>
+            <p class="muted">@data.Client.Industry · Account manager: @data.Client.AccountManager</p>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Open tickets</span><span class="kpi-value">@data.OpenTickets</span></div>
+        <div class="kpi"><span class="kpi-label">Projects</span><span class="kpi-value">@data.Client.Projects.Count</span></div>
+        <div class="kpi @(data.SlaCompliance >= 90 ? "success" : "danger")"><span class="kpi-label">SLA compliance</span><span class="kpi-value">@data.SlaCompliance.ToString("0.#")%</span></div>
+        <div class="kpi"><span class="kpi-label">Hours used</span><span class="kpi-value">@data.UsedHours.ToString("0.#")</span></div>
+    </div>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>Support contract</h3>
+            @if (data.Contract is { } c)
+            {
+                <p><b>@c.Name</b><br /><span class="muted">@UiHelpers.DateOnly(c.StartDate) – @UiHelpers.DateOnly(c.EndDate)</span></p>
+                <p>@data.UsedHours.ToString("0.#") of @c.AllocatedHours.ToString("0.#") hours consumed</p>
+                <FluentProgress Min="0" Max="100" Value="@UiHelpers.Pct(data.UsedHours, c.AllocatedHours)" />
+            }
+            else { <p class="muted">No contract on file.</p> }
+        </section>
+        <section class="panel">
+            <h3>Tickets raised (last 6 months)</h3>
+            @{ var max = Math.Max(1, data.Trend.Max(t => t.Value)); }
+            <div class="columns">
+                @foreach (var b in data.Trend)
+                {
+                    <div class="col">
+                        <span class="col-val">@b.Value</span>
+                        <div class="col-bar" style="height:@(UiHelpers.Pct(b.Value, max))px"></div>
+                        <span class="col-lbl">@b.Label</span>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>Projects</h3>
+            <ul class="plain">@foreach (var p in data.Client.Projects) { <li>@p.Name</li> }</ul>
+        </section>
+        <section class="panel">
+            <h3>Contacts</h3>
+            @foreach (var u in data.Client.Users)
+            {
+                <p><span class="avatar">@UiHelpers.Initials(u.FullName)</span> <b>@u.FullName</b><br /><span class="muted small">@u.Email</span></p>
+            }
+        </section>
+    </div>
+
+    <section class="panel">
+        <h3>Recent tickets</h3>
+        @foreach (var t in data.RecentTickets) { <TicketRow Ticket="t" /> }
+    </section>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private ClientProfileData? data;
+    private bool loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        data = await Insights.GetClientProfileAsync(Id);
+        loading = false;
+    }
+}

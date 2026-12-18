@@ -1,0 +1,106 @@
+@page "/sla"
+@attribute [Authorize(Roles = Roles.Internal)]
+@inject TicketService Svc
+@inject InsightService Insights
+@inject CurrentUserService Me
+
+<div class="page-header">
+    <div>
+        <h1>SLA Policies</h1>
+        <p class="muted">Response and resolution targets per priority. Values below are illustrative defaults.</p>
+    </div>
+</div>
+
+@if (message is not null)
+{
+    <FluentMessageBar Intent="@(messageIsError ? MessageIntent.Error : MessageIntent.Success)">@message</FluentMessageBar>
+}
+
+@if (policies is null || scope is null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <section class="panel">
+        <h3>Priority matrix</h3>
+        <table class="simple">
+            <thead><tr><th>Priority</th><th>First response (minutes)</th><th>Resolution (minutes)</th><th>Target</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var p in policies)
+            {
+                var edit = edits[p.Id];
+                <tr>
+                    <td><PriorityBadge Priority="p.Priority" /></td>
+                    <td>
+                        @if (scope.CanManage) { <FluentNumberField TValue="int" @bind-Value="edit.First" Style="width:130px" /> }
+                        else { @p.FirstResponseMinutes }
+                    </td>
+                    <td>
+                        @if (scope.CanManage) { <FluentNumberField TValue="int" @bind-Value="edit.Resolution" Style="width:130px" /> }
+                        else { @p.ResolutionMinutes }
+                    </td>
+                    <td class="muted">@UiHelpers.Minutes(p.FirstResponseMinutes) / @UiHelpers.Minutes(p.ResolutionMinutes)</td>
+                    <td>@if (scope.CanManage) { <FluentButton Appearance="Appearance.Accent" OnClick="@(() => Save(p.Id))">Save</FluentButton> }</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <p class="muted small">Changing a target applies to new tickets and to tickets whose priority is changed afterwards.</p>
+    </section>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>Business hours</h3>
+            <p>The current engine applies targets on a 24/7 calendar.</p>
+            <p class="muted small">Planned: per-contract business hours, weekends, public holidays and pause conditions.</p>
+        </section>
+        <section class="panel">
+            <h3>Escalation rules</h3>
+            <ul class="plain">
+                <li>Tickets within 2 hours of resolution due are highlighted amber.</li>
+                <li>Tickets past resolution due are marked <b>Breached</b> and shown on the dashboard.</li>
+                <li>Planned: automatic email escalation to the Support Manager.</li>
+            </ul>
+        </section>
+    </div>
+}
+
+@code {
+    private sealed class Edit { public int First { get; set; } public int Resolution { get; set; } }
+
+    private UserScope? scope;
+    private List<SlaPolicy>? policies;
+    private readonly Dictionary<int, Edit> edits = [];
+    private string? message;
+    private bool messageIsError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        scope = await Me.GetAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        policies = await Svc.GetPoliciesAsync();
+        edits.Clear();
+        foreach (var p in policies) edits[p.Id] = new Edit { First = p.FirstResponseMinutes, Resolution = p.ResolutionMinutes };
+    }
+
+    private async Task Save(int id)
+    {
+        try
+        {
+            await Insights.SavePolicyAsync(id, edits[id].First, edits[id].Resolution);
+            message = "SLA policy saved.";
+            messageIsError = false;
+            await Load();
+        }
+        catch (InvalidOperationException ex)
+        {
+            message = ex.Message;
+            messageIsError = true;
+        }
+    }
+}

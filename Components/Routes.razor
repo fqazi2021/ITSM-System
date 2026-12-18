@@ -1,0 +1,29 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="content">
+                        <h1>Access denied</h1>
+                        <p>You do not have permission to view this page.</p>
+                        <a href="/">Back to home</a>
+                    </div>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(MainLayout)">
+            <div class="content">
+                <h1>Page not found</h1>
+                <a href="/">Back to home</a>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>

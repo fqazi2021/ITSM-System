@@ -1,0 +1,14 @@
+@page "/"
+@attribute [Authorize]
+@inject CurrentUserService Me
+@inject NavigationManager Nav
+
+<FluentProgressRing />
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var scope = await Me.GetAsync();
+        Nav.NavigateTo(scope.IsInternal ? "/dashboard" : "/portal", replace: true);
+    }
+}

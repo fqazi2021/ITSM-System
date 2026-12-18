@@ -1,0 +1,140 @@
+@page "/tickets/new"
+@attribute [Authorize]
+@inject TicketService Svc
+@inject CurrentUserService Me
+@inject NavigationManager Nav
+
+@if (scope is null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <div class="page-header">
+        <div>
+            <h1>@(scope.IsInternal ? "Create ticket" : "Raise a ticket")</h1>
+            <p class="muted">Describe the issue or request and we will get back to you.</p>
+        </div>
+    </div>
+
+    @if (!scope.CanWorkTickets && scope.IsInternal)
+    {
+        <FluentMessageBar Intent="MessageIntent.Warning">Management users have read-only access and cannot create tickets.</FluentMessageBar>
+    }
+    else
+    {
+        <div class="panel form-grid">
+            @if (error is not null)
+            {
+                <FluentMessageBar Intent="MessageIntent.Error" Class="span-2">@error</FluentMessageBar>
+            }
+
+            @if (scope.IsInternal)
+            {
+                <FluentSelect TOption="Client" Label="Client" Items="@clients"
+                              OptionText="@(c => c.Name)" OptionValue="@(c => c.Id.ToString())"
+                              Value="@input.ClientId.ToString()" ValueChanged="OnClientChanged" Style="width:100%" />
+            }
+
+            <FluentSelect TOption="Project" Label="Project / System" Items="@projects"
+                          OptionText="@(p => p.Name)" OptionValue="@(p => p.Id.ToString())"
+                          Value="@input.ProjectId.ToString()" ValueChanged="OnProjectChanged" Style="width:100%" />
+
+            <EnumSelect TEnum="TicketType" Label="Type" @bind-Value="input.Type" />
+            <EnumSelect TEnum="TicketPriority" Label="Priority" @bind-Value="input.Priority" />
+
+            @if (scope.IsInternal)
+            {
+                <FluentSelect TOption="ApplicationUser" Label="Requester" Items="@requesters"
+                              OptionText="@(u => u.FullName)" OptionValue="@(u => u.Id)"
+                              Value="@(input.RequesterId ?? "")" ValueChanged="@(v => input.RequesterId = v)" Style="width:100%" />
+                <FluentSelect TOption="ApplicationUser" Label="Assignee" Items="@staff"
+                              OptionText="@(u => u.FullName)" OptionValue="@(u => u.Id)"
+                              Value="@(input.AssigneeId ?? "")" ValueChanged="@(v => input.AssigneeId = v)" Style="width:100%" />
+            }
+
+            <FluentTextField Label="Subject" @bind-Value="input.Subject" Placeholder="Short summary of the issue" Class="span-2" Style="width:100%" />
+            <FluentTextArea Label="Description" @bind-Value="input.Description" Placeholder="What happened? What did you expect? Include error messages and steps to reproduce."
+                            Class="span-2" Style="width:100%;min-height:160px" />
+
+            @if (policy is not null)
+            {
+                <div class="sla-preview span-2">
+                    <b>SLA preview (@policy.Name):</b>
+                    first response within @UiHelpers.Minutes(policy.FirstResponseMinutes),
+                    resolution within @UiHelpers.Minutes(policy.ResolutionMinutes).
+                </div>
+            }
+
+            <div class="span-2 actions">
+                <FluentButton Appearance="Appearance.Lightweight" OnClick="@(() => Nav.NavigateTo("/tickets"))">Cancel</FluentButton>
+                <FluentButton Appearance="Appearance.Accent" OnClick="Submit" Disabled="@saving">Submit ticket</FluentButton>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private UserScope? scope;
+    private readonly TicketInput input = new();
+    private List<Client> clients = [];
+    private List<Project> projects = [];
+    private List<ApplicationUser> requesters = [];
+    private List<ApplicationUser> staff = [];
+    private List<SlaPolicy> policies = [];
+    private string? error;
+    private bool saving;
+
+    private SlaPolicy? policy => policies.FirstOrDefault(p => p.Priority == input.Priority);
+
+    protected override async Task OnInitializedAsync()
+    {
+        scope = await Me.GetAsync();
+        clients = await Svc.GetClientsAsync(scope);
+        policies = await Svc.GetPoliciesAsync();
+        if (scope.IsInternal)
+            staff = [new ApplicationUser { Id = "", FullName = "Unassigned" }, .. await Svc.GetStaffAsync()];
+        if (clients.Count > 0) await LoadClient(clients[0].Id);
+    }
+
+    private async Task LoadClient(int clientId)
+    {
+        input.ClientId = clientId;
+        projects = await Svc.GetProjectsAsync(clientId);
+        input.ProjectId = projects.FirstOrDefault()?.Id ?? 0;
+        if (scope!.IsInternal)
+        {
+            requesters = [new ApplicationUser { Id = "", FullName = "(me)" }, .. await Svc.GetClientUsersAsync(clientId)];
+            input.RequesterId = "";
+        }
+    }
+
+    private async Task OnClientChanged(string? v)
+    {
+        if (int.TryParse(v, out var id)) await LoadClient(id);
+    }
+
+    private void OnProjectChanged(string? v)
+    {
+        if (int.TryParse(v, out var id)) input.ProjectId = id;
+    }
+
+    private async Task Submit()
+    {
+        error = null;
+        saving = true;
+        try
+        {
+            var id = await Svc.CreateAsync(scope!, input);
+            Nav.NavigateTo($"/tickets/{id}");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

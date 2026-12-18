@@ -1,0 +1,44 @@
+@page "/login"
+@layout LoginLayout
+@attribute [AllowAnonymous]
+
+<div class="login-card">
+    <div class="login-brand"><span class="brand-mark big">S</span></div>
+    <h1>ServiceDesk</h1>
+    <p class="muted">by AddSolTech · Sign in to continue</p>
+
+    @if (Error is not null)
+    {
+        <div class="login-error">Invalid email or password.</div>
+    }
+
+    <form method="post" action="/account/login">
+        <AntiforgeryToken />
+        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+
+        <label for="email">Work email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required placeholder="name@company.com" />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+        <button type="submit" class="login-btn">Sign in</button>
+    </form>
+
+    <details class="demo-accounts">
+        <summary>Demo accounts (password <code>Pass@123</code>)</summary>
+        <ul>
+            <li>admin@addsoltech.com — Super Administrator</li>
+            <li>manager@addsoltech.com — Support Manager</li>
+            <li>engineer1@addsoltech.com — Support Engineer</li>
+            <li>management@addsoltech.com — Management (read-only)</li>
+            <li>admin@bankmuscat.example — Client Administrator</li>
+            <li>user@bankmuscat.example — Client User</li>
+        </ul>
+    </details>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? Error { get; set; }
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+}

@@ -1,0 +1,16 @@
+<a class="ticket-row" href="/tickets/@Ticket.Id">
+    <div class="ticket-row-main">
+        <span class="ticket-no">@Ticket.Number</span>
+        <span class="ticket-subject">@Ticket.Subject</span>
+        <span class="muted small">@Ticket.Client?.Name · @Ticket.Project?.Name</span>
+    </div>
+    <div class="ticket-row-side">
+        <PriorityBadge Priority="Ticket.Priority" />
+        <StatusBadge Status="Ticket.Status" />
+        <span class="sla @UiHelpers.SlaClass(Ticket)">@UiHelpers.SlaText(Ticket)</span>
+    </div>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public Ticket Ticket { get; set; } = default!;
+}

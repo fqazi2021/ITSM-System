@@ -1,0 +1,16 @@
+<FluentNavMenu Width="230" Title="Navigation menu" Collapsible="true">
+    <AuthorizeView Roles="@Roles.Internal">
+        <FluentNavLink Href="/dashboard" Icon="@(new Icons.Regular.Size20.Home())">Dashboard</FluentNavLink>
+        <FluentNavLink Href="/tickets" Icon="@(new Icons.Regular.Size20.Document())">Tickets</FluentNavLink>
+        <FluentNavLink Href="/clients" Icon="@(new Icons.Regular.Size20.People())">Clients</FluentNavLink>
+        <FluentNavLink Href="/sla" Icon="@(new Icons.Regular.Size20.Clock())">SLA Policies</FluentNavLink>
+        <FluentNavLink Href="/reports" Icon="@(new Icons.Regular.Size20.ChartMultiple())">Reports</FluentNavLink>
+        <FluentNavLink Href="/knowledge" Icon="@(new Icons.Regular.Size20.Book())">Knowledge Base</FluentNavLink>
+    </AuthorizeView>
+    <AuthorizeView Roles="@Roles.Client">
+        <FluentNavLink Href="/portal" Icon="@(new Icons.Regular.Size20.Home())">Dashboard</FluentNavLink>
+        <FluentNavLink Href="/tickets/new" Icon="@(new Icons.Regular.Size20.Add())">Raise a Ticket</FluentNavLink>
+        <FluentNavLink Href="/tickets" Icon="@(new Icons.Regular.Size20.Document())">My Tickets</FluentNavLink>
+        <FluentNavLink Href="/knowledge" Icon="@(new Icons.Regular.Size20.Book())">Knowledge Base</FluentNavLink>
+    </AuthorizeView>
+</FluentNavMenu>

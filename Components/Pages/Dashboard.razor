@@ -1,0 +1,74 @@
+@page "/dashboard"
+@attribute [Authorize(Roles = Roles.Internal)]
+@inject InsightService Insights
+@inject CurrentUserService Me
+@inject NavigationManager Nav
+
+<div class="page-header">
+    <div>
+        <h1>Support Dashboard</h1>
+        <p class="muted">Overview of tickets, SLA performance and pending activity</p>
+    </div>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@(() => Nav.NavigateTo("/tickets/new"))">+ New ticket</FluentButton>
+</div>
+
+@if (data is null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Open tickets</span><span class="kpi-value">@data.Open</span></div>
+        <div class="kpi"><span class="kpi-label">In progress</span><span class="kpi-value">@data.InProgress</span></div>
+        <div class="kpi danger"><span class="kpi-label">SLA breached</span><span class="kpi-value">@data.Breached</span></div>
+        <div class="kpi success"><span class="kpi-label">Resolved this month</span><span class="kpi-value">@data.ResolvedThisMonth</span></div>
+    </div>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>Tickets by status</h3>
+            @{ var max = Math.Max(1, data.ByStatus.Values.Max()); }
+            @foreach (var kv in data.ByStatus)
+            {
+                <div class="bar-row">
+                    <span class="bar-label">@kv.Key.Label()</span>
+                    <div class="bar"><div class="bar-fill" style="width:@(UiHelpers.Pct(kv.Value, max))%"></div></div>
+                    <b>@kv.Value</b>
+                </div>
+            }
+        </section>
+        <section class="panel">
+            <h3>SLA performance</h3>
+            <div class="big-number @(data.SlaCompliance >= 90 ? "text-ok" : "text-bad")">@data.SlaCompliance.ToString("0.#")%</div>
+            <p class="muted">of resolved tickets met their resolution target</p>
+            <FluentProgress Min="0" Max="100" Value="@((int)data.SlaCompliance)" />
+        </section>
+    </div>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>Urgent tickets (P1 / P2)</h3>
+            @if (data.Urgent.Count == 0) { <p class="muted">No urgent tickets. 🎉</p> }
+            @foreach (var t in data.Urgent) { <TicketRow Ticket="t" /> }
+        </section>
+        <section class="panel">
+            <h3>Upcoming SLA deadlines</h3>
+            @if (data.Upcoming.Count == 0) { <p class="muted">Nothing due.</p> }
+            @foreach (var t in data.Upcoming) { <TicketRow Ticket="t" /> }
+        </section>
+    </div>
+
+    <section class="panel">
+        <h3>Recent tickets</h3>
+        @foreach (var t in data.Recent) { <TicketRow Ticket="t" /> }
+        <p><a href="/tickets">View all tickets →</a></p>
+    </section>
+}
+
+@code {
+    private DashboardData? data;
+
+    protected override async Task OnInitializedAsync() =>
+        data = await Insights.GetDashboardAsync(await Me.GetAsync());
+}

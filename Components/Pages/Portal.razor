@@ -1,0 +1,63 @@
+@page "/portal"
+@attribute [Authorize(Roles = Roles.Client)]
+@inject InsightService Insights
+@inject CurrentUserService Me
+@inject NavigationManager Nav
+
+@if (data is null || scope is null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <div class="page-header">
+        <div>
+            <h1>Welcome, @scope.FullName</h1>
+            <p class="muted">Raise and track your support requests</p>
+        </div>
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(() => Nav.NavigateTo("/tickets/new"))">+ Raise a ticket</FluentButton>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Open</span><span class="kpi-value">@data.Open</span></div>
+        <div class="kpi"><span class="kpi-label">In progress</span><span class="kpi-value">@data.InProgress</span></div>
+        <div class="kpi warn"><span class="kpi-label">Awaiting your response</span><span class="kpi-value">@data.AwaitingClient</span></div>
+        <div class="kpi success"><span class="kpi-label">Resolved this month</span><span class="kpi-value">@data.ResolvedThisMonth</span></div>
+    </div>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>@(scope.IsClientAdmin ? "Organisation tickets" : "My tickets")</h3>
+            @if (data.Recent.Count == 0) { <p class="muted">No tickets yet.</p> }
+            @foreach (var t in data.Recent) { <TicketRow Ticket="t" /> }
+            <p><a href="/tickets">View all →</a></p>
+        </section>
+        <div>
+            <section class="panel">
+                <h3>Popular articles</h3>
+                @foreach (var a in articles)
+                {
+                    <p><a href="/knowledge?article=@a.Id">@a.Title</a><br /><span class="muted small">@a.Category</span></p>
+                }
+            </section>
+            <section class="panel">
+                <h3>Support contacts</h3>
+                <p>Email: <b>support@addsoltech.com</b></p>
+                <p class="muted small">For P1 incidents please raise a Critical ticket and call your account manager.</p>
+            </section>
+        </div>
+    </div>
+}
+
+@code {
+    private DashboardData? data;
+    private UserScope? scope;
+    private List<KbArticle> articles = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        scope = await Me.GetAsync();
+        data = await Insights.GetDashboardAsync(scope);
+        articles = (await Insights.GetArticlesAsync(null, null)).Take(4).ToList();
+    }
+}

@@ -1,0 +1,209 @@
+@page "/tickets/{Id:int}"
+@attribute [Authorize]
+@inject TicketService Svc
+@inject CurrentUserService Me
+@inject NavigationManager Nav
+
+@if (loading)
+{
+    <FluentProgressRing />
+}
+else if (ticket is null || scope is null)
+{
+    <h1>Ticket not found</h1>
+    <p><a href="/tickets">← Back to tickets</a></p>
+}
+else
+{
+    <div class="page-header">
+        <div>
+            <a href="/tickets" class="small">← Tickets</a>
+            <h1>@ticket.Number · @ticket.Subject</h1>
+            <div class="badge-row">
+                <PriorityBadge Priority="ticket.Priority" />
+                <StatusBadge Status="ticket.Status" />
+                <span class="sla @UiHelpers.SlaClass(ticket)">SLA: @UiHelpers.SlaText(ticket)</span>
+            </div>
+        </div>
+    </div>
+
+    @if (message is not null)
+    {
+        <FluentMessageBar Intent="@(messageIsError ? MessageIntent.Error : MessageIntent.Success)">@message</FluentMessageBar>
+    }
+
+    <div class="detail-grid">
+        <div>
+            <section class="panel">
+                <h3>Description</h3>
+                <p class="pre">@ticket.Description</p>
+            </section>
+
+            <section class="panel">
+                <h3>Conversation &amp; activity</h3>
+                @foreach (var c in ticket.Comments.Skip(1))
+                {
+                    <div class="comment @(c.IsInternal ? "internal" : "") @(c.IsSystem ? "system" : "")">
+                        @if (c.IsSystem)
+                        {
+                            <span class="muted small">@c.Body · @UiHelpers.Date(c.CreatedAt)</span>
+                        }
+                        else
+                        {
+                            <div class="comment-head">
+                                <span class="avatar">@UiHelpers.Initials(c.Author?.FullName ?? "?")</span>
+                                <b>@c.Author?.FullName</b>
+                                @if (c.IsInternal) { <span class="badge st-hold">Internal note</span> }
+                                <span class="muted small">@UiHelpers.Date(c.CreatedAt)</span>
+                            </div>
+                            <p class="pre">@c.Body</p>
+                        }
+                    </div>
+                }
+                @if (ticket.Comments.Count <= 1) { <p class="muted">No replies yet.</p> }
+            </section>
+
+            @if (canReply)
+            {
+                <section class="panel">
+                    <h3>Reply</h3>
+                    <FluentTextArea @bind-Value="reply" Placeholder="Write a reply..." Style="width:100%;min-height:110px" />
+                    <div class="actions between">
+                        @if (scope.CanWorkTickets)
+                        {
+                            <FluentCheckbox @bind-Value="isInternal" Label="Internal note (not visible to client)" />
+                        }
+                        else { <span></span> }
+                        <FluentButton Appearance="Appearance.Accent" OnClick="SendReply">Send</FluentButton>
+                    </div>
+                </section>
+            }
+        </div>
+
+        <aside>
+            <section class="panel">
+                <h3>Details</h3>
+                <dl class="meta">
+                    <dt>Client</dt><dd>@ticket.Client?.Name</dd>
+                    <dt>Project</dt><dd>@ticket.Project?.Name</dd>
+                    <dt>Type</dt><dd>@ticket.Type.Label()</dd>
+                    <dt>Requester</dt><dd>@ticket.Requester?.FullName</dd>
+                    <dt>Assignee</dt><dd>@(ticket.Assignee?.FullName ?? "Unassigned")</dd>
+                    <dt>Created</dt><dd>@UiHelpers.Date(ticket.CreatedAt)</dd>
+                    <dt>First response due</dt><dd>@UiHelpers.Date(ticket.FirstResponseDue)</dd>
+                    <dt>First response</dt><dd>@(ticket.FirstRespondedAt is { } fr ? UiHelpers.Date(fr) : "Pending")</dd>
+                    <dt>Resolution due</dt><dd>@UiHelpers.Date(ticket.ResolutionDue)</dd>
+                    @if (ticket.ResolvedAt is { } ra) { <dt>Resolved</dt><dd>@UiHelpers.Date(ra)</dd> }
+                </dl>
+            </section>
+
+            @if (scope.CanWorkTickets)
+            {
+                <section class="panel">
+                    <h3>Update ticket</h3>
+                    <div class="stack">
+                        <EnumSelect TEnum="TicketStatus" Label="Status" @bind-Value="status" />
+                        <EnumSelect TEnum="TicketPriority" Label="Priority" @bind-Value="priority" />
+                        <FluentSelect TOption="ApplicationUser" Label="Assignee" Items="@staff"
+                                      OptionText="@(u => u.FullName)" OptionValue="@(u => u.Id)"
+                                      Value="@assigneeId" ValueChanged="@(v => assigneeId = v ?? "")" Style="width:100%" />
+                        <FluentButton Appearance="Appearance.Accent" OnClick="SaveUpdate">Save changes</FluentButton>
+                    </div>
+                </section>
+            }
+
+            @if (scope.IsInternal)
+            {
+                <section class="panel">
+                    <h3>Time log <span class="muted small">(@(ticket.TimeEntries.Sum(e => e.Minutes) / 60.0) h)</span></h3>
+                    @foreach (var e in ticket.TimeEntries)
+                    {
+                        <p class="small"><b>@e.Minutes min</b> · @e.User?.FullName<br /><span class="muted">@e.Note · @UiHelpers.DateOnly(e.LoggedAt)</span></p>
+                    }
+                    @if (ticket.TimeEntries.Count == 0) { <p class="muted small">No time logged.</p> }
+                    @if (scope.CanWorkTickets)
+                    {
+                        <div class="stack">
+                            <FluentNumberField TValue="int" Label="Minutes" @bind-Value="minutes" Style="width:100%" />
+                            <FluentTextField Label="Note" @bind-Value="timeNote" Style="width:100%" />
+                            <FluentButton Appearance="Appearance.Outline" OnClick="LogTime">Log time</FluentButton>
+                        </div>
+                    }
+                </section>
+            }
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private UserScope? scope;
+    private Ticket? ticket;
+    private List<ApplicationUser> staff = [];
+    private bool loading = true;
+    private string? message;
+    private bool messageIsError;
+
+    private string reply = "";
+    private bool isInternal;
+    private TicketStatus status;
+    private TicketPriority priority;
+    private string assigneeId = "";
+    private int minutes = 15;
+    private string timeNote = "";
+
+    private bool canReply => scope is not null && (scope.CanWorkTickets || !scope.IsInternal);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        scope = await Me.GetAsync();
+        if (scope.CanWorkTickets && staff.Count == 0)
+            staff = [new ApplicationUser { Id = "", FullName = "Unassigned" }, .. await Svc.GetStaffAsync()];
+        await Reload();
+    }
+
+    private async Task Reload()
+    {
+        ticket = await Svc.GetAsync(Id, scope!);
+        if (ticket is not null)
+        {
+            status = ticket.Status;
+            priority = ticket.Priority;
+            assigneeId = ticket.AssigneeId ?? "";
+        }
+        loading = false;
+    }
+
+    private async Task Run(Func<Task> action, string success)
+    {
+        try
+        {
+            await action();
+            message = success;
+            messageIsError = false;
+            await Reload();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
+        {
+            message = ex.Message;
+            messageIsError = true;
+        }
+    }
+
+    private async Task SendReply()
+    {
+        if (string.IsNullOrWhiteSpace(reply)) return;
+        await Run(() => Svc.AddCommentAsync(Id, scope!, reply, isInternal), isInternal ? "Internal note added." : "Reply sent.");
+        reply = "";
+    }
+
+    private Task SaveUpdate() =>
+        Run(() => Svc.UpdateAsync(Id, scope!, status, priority, string.IsNullOrEmpty(assigneeId) ? null : assigneeId), "Ticket updated.");
+
+    private async Task LogTime()
+    {
+        await Run(() => Svc.LogTimeAsync(Id, scope!, minutes, timeNote), "Time logged.");
+        timeNote = "";
+    }
+}

@@ -1,0 +1,13 @@
+<span class="badge @Css">@Priority.Label()</span>
+
+@code {
+    [Parameter, EditorRequired] public TicketPriority Priority { get; set; }
+
+    private string Css => Priority switch
+    {
+        TicketPriority.P1Critical => "pri-1",
+        TicketPriority.P2High => "pri-2",
+        TicketPriority.P3Medium => "pri-3",
+        _ => "pri-4"
+    };
+}

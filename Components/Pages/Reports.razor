@@ -1,0 +1,101 @@
+@page "/reports"
+@attribute [Authorize(Roles = Roles.Internal)]
+@inject InsightService Insights
+
+<div class="page-header">
+    <div>
+        <h1>Reports &amp; Analytics</h1>
+        <p class="muted">Ticket volumes, SLA compliance, workload and contract utilisation</p>
+    </div>
+</div>
+
+@if (data is null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Total tickets</span><span class="kpi-value">@data.Total</span></div>
+        <div class="kpi @(data.Compliance >= 90 ? "success" : "danger")"><span class="kpi-label">SLA compliance</span><span class="kpi-value">@data.Compliance.ToString("0.#")%</span></div>
+        <div class="kpi"><span class="kpi-label">Avg first response</span><span class="kpi-value">@data.AvgFirstResponseMinutes.ToString("0") <small>min</small></span></div>
+    </div>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>Tickets created (last 6 months)</h3>
+            @{ var mmax = Math.Max(1, data.Monthly.Max(m => m.Value)); }
+            <div class="columns">
+                @foreach (var b in data.Monthly)
+                {
+                    <div class="col">
+                        <span class="col-val">@b.Value</span>
+                        <div class="col-bar" style="height:@((int)(UiHelpers.Pct(b.Value, mmax) * 1.4))px"></div>
+                        <span class="col-lbl">@b.Label</span>
+                    </div>
+                }
+            </div>
+        </section>
+        <section class="panel">
+            <h3>Tickets by client</h3>
+            @{ var cmax = Math.Max(1, data.ByClient.Select(c => c.Value).DefaultIfEmpty(1).Max()); }
+            @foreach (var b in data.ByClient)
+            {
+                <div class="bar-row">
+                    <span class="bar-label">@b.Label</span>
+                    <div class="bar"><div class="bar-fill" style="width:@(UiHelpers.Pct(b.Value, cmax))%"></div></div>
+                    <b>@b.Value</b>
+                </div>
+            }
+        </section>
+    </div>
+
+    <section class="panel">
+        <h3>Resolution by priority</h3>
+        <table class="simple">
+            <thead><tr><th>Priority</th><th>Tickets</th><th>Resolved</th><th>Avg resolution (h)</th><th>SLA compliance</th></tr></thead>
+            <tbody>
+            @foreach (var p in data.ByPriority)
+            {
+                <tr>
+                    <td><PriorityBadge Priority="p.Priority" /></td>
+                    <td>@p.Total</td>
+                    <td>@p.Resolved</td>
+                    <td>@p.AvgResolutionHours.ToString("0.#")</td>
+                    <td><span class="sla @(p.Compliance >= 90 ? "sla-ok" : "sla-bad")">@p.Compliance.ToString("0.#")%</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+
+    <div class="two-col">
+        <section class="panel">
+            <h3>Engineer workload (open tickets)</h3>
+            @{ var wmax = Math.Max(1, data.Workload.Select(c => c.Value).DefaultIfEmpty(1).Max()); }
+            @foreach (var b in data.Workload)
+            {
+                <div class="bar-row">
+                    <span class="bar-label">@b.Label</span>
+                    <div class="bar"><div class="bar-fill" style="width:@(UiHelpers.Pct(b.Value, wmax))%"></div></div>
+                    <b>@b.Value</b>
+                </div>
+            }
+            @if (data.Workload.Count == 0) { <p class="muted">No assigned open tickets.</p> }
+        </section>
+        <section class="panel">
+            <h3>Contract hours</h3>
+            @foreach (var c in data.Contracts)
+            {
+                <p>@c.Client — @c.Used.ToString("0.#") / @c.Allocated.ToString("0.#") h</p>
+                <div class="bar"><div class="bar-fill" style="width:@(UiHelpers.Pct(c.Used, c.Allocated))%"></div></div>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private ReportData? data;
+
+    protected override async Task OnInitializedAsync() => data = await Insights.GetReportsAsync();
+}

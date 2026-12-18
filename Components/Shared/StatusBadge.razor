@@ -1,0 +1,16 @@
+<span class="badge @Css">@Status.Label()</span>
+
+@code {
+    [Parameter, EditorRequired] public TicketStatus Status { get; set; }
+
+    private string Css => Status switch
+    {
+        TicketStatus.Open => "st-open",
+        TicketStatus.Assigned => "st-assigned",
+        TicketStatus.InProgress => "st-progress",
+        TicketStatus.AwaitingClient => "st-wait",
+        TicketStatus.OnHold => "st-hold",
+        TicketStatus.Resolved => "st-done",
+        _ => "st-closed"
+    };
+}

@@ -1,0 +1,90 @@
+@page "/tickets"
+@attribute [Authorize]
+@inject TicketService Svc
+@inject CurrentUserService Me
+@inject NavigationManager Nav
+
+<div class="page-header">
+    <div>
+        <h1>@(scope?.IsInternal == false ? "My Tickets" : "Tickets")</h1>
+        <p class="muted">@items.Count() ticket(s)</p>
+    </div>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@(() => Nav.NavigateTo("/tickets/new"))">+ New ticket</FluentButton>
+</div>
+
+<div class="toolbar">
+    <div class="tabs">
+        @foreach (var v in Enum.GetValues<TicketView>())
+        {
+            var current = v;
+            <FluentButton Appearance="@(current == view ? Appearance.Accent : Appearance.Lightweight)"
+                          OnClick="@(() => SetView(current))">@TabLabel(current)</FluentButton>
+        }
+    </div>
+    <FluentTextField @bind-Value="search" @bind-Value:after="Load" Immediate="true" ImmediateDelay="300"
+                     Placeholder="Search by number, subject or client..." Style="min-width:300px" />
+</div>
+
+@if (loading)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <div class="panel flush">
+        <FluentDataGrid Items="@items" TGridItem="Ticket" Pagination="@pagination" Style="width:100%">
+            <TemplateColumn Title="ID" Context="t"><a href="/tickets/@t.Id"><b>@t.Number</b></a></TemplateColumn>
+            <TemplateColumn Title="Subject" Context="t"><a href="/tickets/@t.Id">@t.Subject</a></TemplateColumn>
+            @if (scope?.IsInternal == true)
+            {
+                <TemplateColumn Title="Client" Context="t">@t.Client?.Name</TemplateColumn>
+            }
+            <TemplateColumn Title="Project" Context="t">@t.Project?.Name</TemplateColumn>
+            <TemplateColumn Title="Priority" Context="t"><PriorityBadge Priority="t.Priority" /></TemplateColumn>
+            <TemplateColumn Title="Status" Context="t"><StatusBadge Status="t.Status" /></TemplateColumn>
+            @if (scope?.IsInternal == true)
+            {
+                <TemplateColumn Title="Assignee" Context="t">@(t.Assignee?.FullName ?? "—")</TemplateColumn>
+            }
+            <TemplateColumn Title="SLA" Context="t"><span class="sla @UiHelpers.SlaClass(t)">@UiHelpers.SlaText(t)</span></TemplateColumn>
+            <TemplateColumn Title="Created" Context="t">@UiHelpers.DateOnly(t.CreatedAt)</TemplateColumn>
+        </FluentDataGrid>
+        <FluentPaginator State="@pagination" />
+    </div>
+}
+
+@code {
+    private UserScope? scope;
+    private IQueryable<Ticket> items = Enumerable.Empty<Ticket>().AsQueryable();
+    private PaginationState pagination = new() { ItemsPerPage = 12 };
+    private TicketView view = TicketView.All;
+    private string? search;
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        scope = await Me.GetAsync();
+        await Load();
+    }
+
+    private async Task SetView(TicketView v)
+    {
+        view = v;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        var list = await Svc.ListAsync(scope!, view, search);
+        items = list.AsQueryable();
+        loading = false;
+    }
+
+    private string TabLabel(TicketView v) => v switch
+    {
+        TicketView.Mine => scope?.IsInternal == false ? "Raised by me" : "Assigned to me",
+        TicketView.Breached => "SLA breached",
+        _ => v.Label()
+    };
+}

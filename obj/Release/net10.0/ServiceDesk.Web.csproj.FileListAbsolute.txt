@@ -1,0 +1,9 @@
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\EmbeddedAttribute.cs
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\ValidatableTypeAttribute.cs
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\ServiceDesk.Web.csproj.AssemblyReference.cache
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\rpswa.dswa.cache.json
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\ServiceDesk.Web.GeneratedMSBuildEditorConfig.editorconfig
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\ServiceDesk.Web.AssemblyInfoInputs.cache
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\ServiceDesk.Web.AssemblyInfo.cs
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\ServiceDesk.Web.csproj.CoreCompileInputs.cache
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Release\net10.0\ServiceDesk.Web.MvcApplicationPartsAssemblyInfo.cache

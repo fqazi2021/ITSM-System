@@ -1,0 +1,45 @@
+@page "/clients"
+@attribute [Authorize(Roles = Roles.Internal)]
+@inject InsightService Insights
+
+<div class="page-header">
+    <div>
+        <h1>Clients</h1>
+        <p class="muted">Client organisations, contracts and SLA health</p>
+    </div>
+</div>
+
+@if (clients is null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Clients</span><span class="kpi-value">@clients.Count</span></div>
+        <div class="kpi"><span class="kpi-label">Projects</span><span class="kpi-value">@clients.Sum(c => c.Projects)</span></div>
+        <div class="kpi"><span class="kpi-label">Open tickets</span><span class="kpi-value">@clients.Sum(c => c.OpenTickets)</span></div>
+        <div class="kpi success"><span class="kpi-label">Contract hours used</span><span class="kpi-value">@clients.Sum(c => c.UsedHours).ToString("0.#")</span></div>
+    </div>
+
+    <div class="panel flush">
+        <FluentDataGrid Items="@clients.AsQueryable()" TGridItem="ClientSummary" Style="width:100%">
+            <TemplateColumn Title="Client" Context="c"><a href="/clients/@c.Client.Id"><b>@c.Client.Name</b></a><br /><span class="muted small">@c.Client.Industry</span></TemplateColumn>
+            <TemplateColumn Title="Projects" Context="c">@c.Projects</TemplateColumn>
+            <TemplateColumn Title="Open tickets" Context="c">@c.OpenTickets</TemplateColumn>
+            <TemplateColumn Title="Contract hours" Context="c">
+                @c.UsedHours.ToString("0.#") / @c.AllocatedHours.ToString("0.#") h
+                <div class="bar slim"><div class="bar-fill" style="width:@(UiHelpers.Pct(c.UsedHours, c.AllocatedHours))%"></div></div>
+            </TemplateColumn>
+            <TemplateColumn Title="Contract ends" Context="c">@(c.ContractEnd is { } e ? UiHelpers.DateOnly(e) : "—")</TemplateColumn>
+            <TemplateColumn Title="SLA health" Context="c"><span class="sla @(c.SlaCompliance >= 90 ? "sla-ok" : "sla-bad")">@c.SlaCompliance.ToString("0.#")%</span></TemplateColumn>
+            <TemplateColumn Title="Account manager" Context="c">@c.Client.AccountManager</TemplateColumn>
+        </FluentDataGrid>
+    </div>
+}
+
+@code {
+    private List<ClientSummary>? clients;
+
+    protected override async Task OnInitializedAsync() => clients = await Insights.GetClientSummariesAsync();
+}

@@ -1,0 +1,84 @@
+@page "/knowledge"
+@attribute [Authorize]
+@inject InsightService Insights
+
+<div class="page-header">
+    <div>
+        <h1>Knowledge Base</h1>
+        <p class="muted">FAQs, known issues and resolutions</p>
+    </div>
+</div>
+
+<div class="toolbar">
+    <div class="tabs">
+        <FluentButton Appearance="@(category is null ? Appearance.Accent : Appearance.Lightweight)" OnClick="@(() => SetCategory(null))">All</FluentButton>
+        @foreach (var c in categories)
+        {
+            var cat = c;
+            <FluentButton Appearance="@(category == cat ? Appearance.Accent : Appearance.Lightweight)" OnClick="@(() => SetCategory(cat))">@cat</FluentButton>
+        }
+    </div>
+    <FluentTextField @bind-Value="search" @bind-Value:after="Load" Immediate="true" ImmediateDelay="300"
+                     Placeholder="Search articles..." Style="min-width:260px" />
+</div>
+
+<div class="two-col wide-left">
+    <div>
+        @foreach (var a in articles)
+        {
+            <button type="button" class="article-card @(selected?.Id == a.Id ? "active" : "")" @onclick="@(() => Open(a))">
+                <b>@a.Title</b>
+                <span class="muted small">@a.Category · @a.Views views · updated @UiHelpers.DateOnly(a.UpdatedAt)</span>
+                <span>@a.Summary</span>
+            </button>
+        }
+        @if (articles.Count == 0) { <p class="muted">No articles found.</p> }
+    </div>
+    <section class="panel sticky">
+        @if (selected is null)
+        {
+            <p class="muted">Select an article to read it.</p>
+        }
+        else
+        {
+            <h3>@selected.Title</h3>
+            <p class="muted small">@selected.Category</p>
+            <p class="pre">@selected.Body</p>
+        }
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "article")] public int? ArticleId { get; set; }
+
+    private List<KbArticle> articles = [];
+    private List<string> categories = [];
+    private KbArticle? selected;
+    private string? category;
+    private string? search;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await Insights.GetCategoriesAsync();
+        await Load();
+        if (ArticleId is { } id)
+        {
+            var a = articles.FirstOrDefault(x => x.Id == id);
+            if (a is not null) await Open(a);
+        }
+    }
+
+    private async Task Load() => articles = await Insights.GetArticlesAsync(search, category);
+
+    private async Task SetCategory(string? c)
+    {
+        category = c;
+        await Load();
+    }
+
+    private async Task Open(KbArticle a)
+    {
+        selected = a;
+        await Insights.RegisterViewAsync(a.Id);
+    }
+}
