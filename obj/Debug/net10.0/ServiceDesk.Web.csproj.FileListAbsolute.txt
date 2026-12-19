@@ -156,7 +156,6 @@ E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\kwrall9b0s-{0}-pbn73hev2e-pbn73hev2e.gz
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\m3ffqup1h6-{0}-kz8gc8cxma-kz8gc8cxma.gz
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\3emkb5z5ma-{0}-ijf2h4ep4p-ijf2h4ep4p.gz
-E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\g0bmft80es-{0}-yrw67vexby-yrw67vexby.gz
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\pnrcavk97a-{0}-uhfllo7vmv-uhfllo7vmv.gz
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\z1ly1qvcur-{0}-wyu7y4jcvb-wyu7y4jcvb.gz
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\r7obd9szjx-{0}-wfr2hj6447-wfr2hj6447.gz
@@ -173,3 +172,4 @@ E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.pdb
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ServiceDesk.Web.genruntimeconfig.cache
 E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\ref\ServiceDesk.Web.dll
+E:\Oman -SilverTech\ITSM Project\ITSM-Project\ServiceDesk.Web\obj\Debug\net10.0\compressed\g0bmft80es-{0}-edv4cia0r4-edv4cia0r4.gz

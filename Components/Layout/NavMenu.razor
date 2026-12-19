@@ -1,16 +1,76 @@
-<FluentNavMenu Width="230" Title="Navigation menu" Collapsible="true">
-    <AuthorizeView Roles="@Roles.Internal">
-        <FluentNavLink Href="/dashboard" Icon="@(new Icons.Regular.Size20.Home())">Dashboard</FluentNavLink>
-        <FluentNavLink Href="/tickets" Icon="@(new Icons.Regular.Size20.Document())">Tickets</FluentNavLink>
-        <FluentNavLink Href="/clients" Icon="@(new Icons.Regular.Size20.People())">Clients</FluentNavLink>
-        <FluentNavLink Href="/sla" Icon="@(new Icons.Regular.Size20.Clock())">SLA Policies</FluentNavLink>
-        <FluentNavLink Href="/reports" Icon="@(new Icons.Regular.Size20.ChartMultiple())">Reports</FluentNavLink>
-        <FluentNavLink Href="/knowledge" Icon="@(new Icons.Regular.Size20.Book())">Knowledge Base</FluentNavLink>
-    </AuthorizeView>
-    <AuthorizeView Roles="@Roles.Client">
-        <FluentNavLink Href="/portal" Icon="@(new Icons.Regular.Size20.Home())">Dashboard</FluentNavLink>
-        <FluentNavLink Href="/tickets/new" Icon="@(new Icons.Regular.Size20.Add())">Raise a Ticket</FluentNavLink>
-        <FluentNavLink Href="/tickets" Icon="@(new Icons.Regular.Size20.Document())">My Tickets</FluentNavLink>
-        <FluentNavLink Href="/knowledge" Icon="@(new Icons.Regular.Size20.Book())">Knowledge Base</FluentNavLink>
-    </AuthorizeView>
-</FluentNavMenu>
+<AuthorizeView>
+    <Authorized Context="auth">
+        <ul class="nav-links">
+            @if (auth.User.IsInRole(Roles.SuperAdmin) || auth.User.IsInRole(Roles.SupportManager) ||
+                 auth.User.IsInRole(Roles.SupportEngineer) || auth.User.IsInRole(Roles.Management))
+            {
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/dashboard" Match="NavLinkMatch.All">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Home())" />
+                        <span>Dashboard</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/tickets">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Document())" />
+                        <span>Tickets</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/clients">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.People())" />
+                        <span>Clients</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/knowledge">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Book())" />
+                        <span>Knowledge Base</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/reports">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.ChartMultiple())" />
+                        <span>Reports</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/sla">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.ShieldCheckmark())" />
+                        <span>SLA</span>
+                    </NavLink>
+                </li>
+            }
+            else if (auth.User.IsInRole(Roles.ClientAdmin) || auth.User.IsInRole(Roles.ClientUser))
+            {
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/portal" Match="NavLinkMatch.All">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Home())" />
+                        <span>Dashboard</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/tickets">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Document())" />
+                        <span>My Tickets</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/knowledge">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Book())" />
+                        <span>Knowledge Base</span>
+                    </NavLink>
+                </li>
+            }
+            else
+            {
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Home())" />
+                        <span>Home</span>
+                    </NavLink>
+                </li>
+            }
+        </ul>
+    </Authorized>
+</AuthorizeView>
