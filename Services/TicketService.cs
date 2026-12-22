@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Web.Data;
 
 namespace ServiceDesk.Web.Services;
+
+public record UserRow(string Id, string FullName, string Email, string Role, int? ClientId, string? ClientName, bool IsActive);
 
 public class TicketInput
 {
@@ -15,7 +18,7 @@ public class TicketInput
     public string Description { get; set; } = "";
 }
 
-public class TicketService(IDbContextFactory<AppDbContext> factory)
+public class TicketService(IDbContextFactory<AppDbContext> factory, UserManager<ApplicationUser> userMgr)
 {
     /// <summary>Tickets visible to the user. Clients only see their organisation; client users only their own.</summary>
     internal static IQueryable<Ticket> Scoped(AppDbContext db, UserScope s)
@@ -88,6 +91,13 @@ public class TicketService(IDbContextFactory<AppDbContext> factory)
         return await q.OrderBy(c => c.Name).ToListAsync();
     }
 
+    /// <summary>All active clients — for assigning users to an organisation.</summary>
+    public async Task<List<Client>> GetAllClientsAsync()
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await db.Clients.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.Name).ToListAsync();
+    }
+
     public async Task<List<Project>> GetProjectsAsync(int clientId)
     {
         await using var db = await factory.CreateDbContextAsync();
@@ -117,6 +127,79 @@ public class TicketService(IDbContextFactory<AppDbContext> factory)
     {
         await using var db = await factory.CreateDbContextAsync();
         return await db.SlaPolicies.AsNoTracking().OrderBy(p => p.Priority).ToListAsync();
+    }
+
+    // ---------- User management (Super Admin only) ----------
+    public async Task<List<UserRow>> GetUsersAsync()
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var users = await db.Users.AsNoTracking().Include(u => u.Client).OrderBy(u => u.FullName).ToListAsync();
+
+        var rows = new List<UserRow>();
+        foreach (var u in users)
+        {
+            var role = (await userMgr.GetRolesAsync(u)).FirstOrDefault() ?? "";
+            rows.Add(new UserRow(
+                u.Id, u.FullName ?? "", u.Email ?? "", role, u.ClientId, u.Client?.Name, u.IsActive));
+        }
+        return rows;
+    }
+
+    public async Task<string> CreateUserAsync(string email, string fullName, string role, int? clientId, string password)
+    {
+        if (await userMgr.FindByEmailAsync(email) is not null)
+            throw new InvalidOperationException("A user with this email already exists.");
+
+        var u = new ApplicationUser
+        {
+            UserName = email, Email = email, EmailConfirmed = true,
+            FullName = fullName ?? "", ClientId = clientId, IsActive = true
+        };
+        var res = await userMgr.CreateAsync(u, password);
+        if (!res.Succeeded) throw new InvalidOperationException(string.Join("; ", res.Errors.Select(e => e.Description)));
+        res = await userMgr.AddToRoleAsync(u, role);
+        if (!res.Succeeded) throw new InvalidOperationException(string.Join("; ", res.Errors.Select(e => e.Description)));
+        return u.Id;
+    }
+
+    public async Task UpdateUserAsync(string id, string fullName, string role, int? clientId, bool isActive)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var u = await db.Users.FirstOrDefaultAsync(x => x.Id == id)
+                ?? throw new InvalidOperationException("User not found.");
+        var roles = await userMgr.GetRolesAsync(u);
+        if (roles.Contains(Roles.SuperAdmin) && role != Roles.SuperAdmin)
+        {
+            var superAdmins = await userMgr.GetUsersInRoleAsync(Roles.SuperAdmin);
+            if (superAdmins.Count == 1)
+                throw new InvalidOperationException("There must be at least one Super Admin.");
+        }
+
+        u.FullName = fullName ?? "";
+        u.ClientId = clientId;
+        u.IsActive = isActive;
+        await db.SaveChangesAsync();
+
+        var currentRoles = await userMgr.GetRolesAsync(u);
+        foreach (var r in currentRoles.Except([role]))
+            await userMgr.RemoveFromRoleAsync(u, r);
+        if (!currentRoles.Contains(role))
+            await userMgr.AddToRoleAsync(u, role);
+    }
+
+    public async Task DeleteUserAsync(string id)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var u = await db.Users.FirstOrDefaultAsync(x => x.Id == id)
+                ?? throw new InvalidOperationException("User not found.");
+        var roles = await userMgr.GetRolesAsync(u);
+        if (roles.Contains(Roles.SuperAdmin))
+        {
+            var superAdmins = await userMgr.GetUsersInRoleAsync(Roles.SuperAdmin);
+            if (superAdmins.Count == 1)
+                throw new InvalidOperationException("There must be at least one Super Admin.");
+        }
+        await userMgr.DeleteAsync(u);
     }
 
     // ---------- Commands ----------

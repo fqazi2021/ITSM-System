@@ -40,6 +40,15 @@
                         <span>SLA</span>
                     </NavLink>
                 </li>
+                @if (auth.User.IsInRole(Roles.SuperAdmin))
+                {
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/users">
+                            <FluentIcon Value="@(new Icons.Regular.Size20.People())" />
+                            <span>User management</span>
+                        </NavLink>
+                    </li>
+                }
             }
             else if (auth.User.IsInRole(Roles.ClientAdmin) || auth.User.IsInRole(Roles.ClientUser))
             {

@@ -1,0 +1,182 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "ServiceDesk.Web/1.0.0": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "10.0.16",
+          "Microsoft.FluentUI.AspNetCore.Components": "4.14.6",
+          "Microsoft.FluentUI.AspNetCore.Components.Icons": "5.1.0",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.4"
+        },
+        "runtime": {
+          "ServiceDesk.Web.dll": {}
+        }
+      },
+      "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.16": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll": {
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "Microsoft.EntityFrameworkCore/10.0.16": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.16"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.EntityFrameworkCore.dll": {
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "Microsoft.EntityFrameworkCore.Abstractions/10.0.16": {
+        "runtime": {
+          "lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll": {
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "Microsoft.EntityFrameworkCore.Relational/10.0.16": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "10.0.16"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll": {
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "Microsoft.FluentUI.AspNetCore.Components/4.14.6": {
+        "runtime": {
+          "lib/net10.0/Microsoft.FluentUI.AspNetCore.Components.dll": {
+            "assemblyVersion": "4.14.6.26350",
+            "fileVersion": "4.14.6.26350"
+          }
+        }
+      },
+      "Microsoft.FluentUI.AspNetCore.Components.Icons/5.1.0": {
+        "dependencies": {
+          "Microsoft.FluentUI.AspNetCore.Components": "4.14.6"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.FluentUI.AspNetCore.Components.Icons.Color.dll": {
+            "assemblyVersion": "5.1.0.26318",
+            "fileVersion": "5.1.0.26318"
+          },
+          "lib/net8.0/Microsoft.FluentUI.AspNetCore.Components.Icons.Filled.dll": {
+            "assemblyVersion": "5.1.0.26318",
+            "fileVersion": "5.1.0.26318"
+          },
+          "lib/net8.0/Microsoft.FluentUI.AspNetCore.Components.Icons.Light.dll": {
+            "assemblyVersion": "5.1.0.26318",
+            "fileVersion": "5.1.0.26318"
+          },
+          "lib/net8.0/Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.dll": {
+            "assemblyVersion": "5.1.0.26318",
+            "fileVersion": "5.1.0.26318"
+          },
+          "lib/net8.0/Microsoft.FluentUI.AspNetCore.Components.Icons.dll": {
+            "assemblyVersion": "5.1.0.26318",
+            "fileVersion": "5.1.0.26318"
+          }
+        }
+      },
+      "Npgsql/10.0.4": {
+        "runtime": {
+          "lib/net10.0/Npgsql.dll": {
+            "assemblyVersion": "10.0.4.0",
+            "fileVersion": "10.0.4.0"
+          }
+        }
+      },
+      "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "10.0.16",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
+          "Npgsql": "10.0.4"
+        },
+        "runtime": {
+          "lib/net10.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll": {
+            "assemblyVersion": "10.0.4.0",
+            "fileVersion": "10.0.4.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ServiceDesk.Web/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-859VhjdIrQRdvf/cLsPyCdGDKj9M4HjqgjXuHgXPAkmjOLqCldM6ChyOIz+HATU/+Cr1KKS66iLaY4l5tFe4NQ==",
+      "path": "microsoft.aspnetcore.identity.entityframeworkcore/10.0.16",
+      "hashPath": "microsoft.aspnetcore.identity.entityframeworkcore.10.0.16.nupkg.sha512"
+    },
+    "Microsoft.EntityFrameworkCore/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-qwoVrgJ22rLp++53XnK5LFG8xlPjIGggfjOITfwnOlzKdq5toumDSDMQED89e7m7q5N3esanEqkUaanW5EaYTw==",
+      "path": "microsoft.entityframeworkcore/10.0.16",
+      "hashPath": "microsoft.entityframeworkcore.10.0.16.nupkg.sha512"
+    },
+    "Microsoft.EntityFrameworkCore.Abstractions/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-T2kfP0qUwgENbmSFgWUhzFeUw8UPXd+RVFju3lQCcGtYhTWZ3XSUy/jypA/FSVagvb1zqZzVPtLMmSJRGQIFlA==",
+      "path": "microsoft.entityframeworkcore.abstractions/10.0.16",
+      "hashPath": "microsoft.entityframeworkcore.abstractions.10.0.16.nupkg.sha512"
+    },
+    "Microsoft.EntityFrameworkCore.Relational/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-tIg2/qG9bgBhksejMon7Qm79H6p+pQZms28Z9u7qKaSFLExEzgLiPyYtjb0rn2ENkUHshtuNDYnCfBvSa/EwJA==",
+      "path": "microsoft.entityframeworkcore.relational/10.0.16",
+      "hashPath": "microsoft.entityframeworkcore.relational.10.0.16.nupkg.sha512"
+    },
+    "Microsoft.FluentUI.AspNetCore.Components/4.14.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-HDbSWPtYtP730q5plD7YuGb8HshMqOJlpX+fbMHRrrulyQXKJV7FfSoT0weuL7K+ZDrn3PLyCspoyi4QSAC65g==",
+      "path": "microsoft.fluentui.aspnetcore.components/4.14.6",
+      "hashPath": "microsoft.fluentui.aspnetcore.components.4.14.6.nupkg.sha512"
+    },
+    "Microsoft.FluentUI.AspNetCore.Components.Icons/5.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-qisq1Qj9oiuG2ubj/f4aBtLd+XuCHGYunhLnwLIRRXDf0NRjAiQsq7EL1UrvYSkdgWVfR3jBhbR9NvK/u9QgvQ==",
+      "path": "microsoft.fluentui.aspnetcore.components.icons/5.1.0",
+      "hashPath": "microsoft.fluentui.aspnetcore.components.icons.5.1.0.nupkg.sha512"
+    },
+    "Npgsql/10.0.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
+      "path": "npgsql/10.0.4",
+      "hashPath": "npgsql.10.0.4.nupkg.sha512"
+    },
+    "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-KRFbmHOn260bgSSQTKZsKtvEFW1k1AaZUtb/IPmW31M47qMkzAOglP7FHQgMeqpZeMJ2rjRwczfEUP5lyWUAdA==",
+      "path": "npgsql.entityframeworkcore.postgresql/10.0.4",
+      "hashPath": "npgsql.entityframeworkcore.postgresql.10.0.4.nupkg.sha512"
+    }
+  }
+}

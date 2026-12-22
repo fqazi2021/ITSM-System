@@ -1,0 +1,322 @@
+@page "/users"
+@attribute [Authorize(Roles = Roles.SuperAdmin)]
+@inject TicketService Svc
+@inject CurrentUserService Me
+
+<div class="page-header">
+    <div>
+        <h1>User management</h1>
+        <p class="muted">Add, edit and deactivate service desk users. Super Admin only.</p>
+    </div>
+    <FluentButton Appearance="Appearance.Accent" OnClick="OpenAdd">+ Add user</FluentButton>
+</div>
+
+@if (message is not null)
+{
+    <FluentMessageBar Intent="@(messageIsError ? MessageIntent.Error : MessageIntent.Success)">@message</FluentMessageBar>
+}
+
+@if (deletePendingId is not null)
+{
+    <div class="panel">
+        <h3>Delete user</h3>
+        <p>Delete <b>@deletePendingName</b>? This cannot be undone.</p>
+        <div class="actions">
+            <FluentButton Appearance="Appearance.Lightweight" OnClick="CancelDelete">Cancel</FluentButton>
+            <FluentButton Appearance="Appearance.Accent" OnClick="ConfirmDelete">Delete</FluentButton>
+        </div>
+    </div>
+}
+
+@if (users is null || scope is null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <div class="panel flush">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Client</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var u in users)
+            {
+                var editMode = editingId == u.Id;
+                <tr>
+                    <td>
+                        @if (editMode)
+                        {
+                            <FluentTextField TValue="string" Value="@editFullName"
+                                             ValueChanged="@(v => editFullName = v)"
+                                             Style="width:100%" Label="Full name" />
+                        }
+                        else
+                        {
+                            <b>@u.FullName</b>
+                        }
+                    </td>
+                    <td class="muted small">@u.Email</td>
+                    <td>
+                        @if (editMode)
+                        {
+                            <FluentSelect TValue="string" Items="@Roles.All"
+                                          Value="@editRole" ValueChanged="@(v => editRole = v)" Style="width:100%" />
+                        }
+                        else
+                        {
+                            <span class="role-badge">@u.Role</span>
+                        }
+                    </td>
+                    <td>
+                        @if (editMode)
+                        {
+                            <FluentSelect TOption="Client" Items="@clients"
+                                          OptionText="@(c => c.Name)" OptionValue="@(c => c.Id.ToString())"
+                                          Value="@(editClientId?.ToString() ?? "")" ValueChanged="@(v => editClientId = string.IsNullOrEmpty(v) ? null : int.Parse(v))" Style="width:100%" />
+                        }
+                        else
+                        {
+                            @(u.ClientName is { } n ? n : "—")
+                        }
+                    </td>
+                    <td>
+                        @if (editMode)
+                        {
+                            <FluentCheckbox Value="@editIsActive" ValueChanged="@(v => editIsActive = v)" Label="Active" />
+                        }
+                        else
+                        {
+                            <span class="@(u.IsActive ? "status-active" : "status-inactive")">
+                                @(u.IsActive ? "Active" : "Inactive")
+                            </span>
+                        }
+                    </td>
+                    <td>
+                        @if (editMode)
+                        {
+                            <div class="actions between small">
+                                <FluentButton Appearance="Appearance.Accent" OnClick="@(() => Save(u.Id))">Save</FluentButton>
+                                <FluentButton Appearance="Appearance.Lightweight" OnClick="CancelEdit">Cancel</FluentButton>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="actions between small">
+                                <FluentButton Appearance="Appearance.Lightweight" OnClick="@(() => StartEdit(u.Id))">Edit</FluentButton>
+                                @if (u.Id != scope.UserId && !(u.Role == Roles.SuperAdmin && IsLastSuperAdmin(u)))
+                                {
+                                    <FluentButton Appearance="Appearance.Lightweight" OnClick="@(() => ToggleActive(u.Id))">
+                                        @(u.IsActive ? "Deactivate" : "Activate")
+                                    </FluentButton>
+                                    <FluentButton Appearance="Appearance.Lightweight" OnClick="@(() => RequestDelete(u.Id))">Delete</FluentButton>
+                                }
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (users.Count == 0)
+        {
+            <p class="muted">No users found.</p>
+        }
+    </div>
+
+    @if (showAdd)
+    {
+        <div class="panel form-grid">
+            <h3>Add new user</h3>
+            @if (addError is not null)
+            {
+                <FluentMessageBar Intent="MessageIntent.Error" Class="span-2">@addError</FluentMessageBar>
+            }
+            <FluentTextField Label="Full name" @bind-Value="addFullName" Style="width:100%" />
+            <FluentTextField Label="Email address" @bind-Value="addEmail" Style="width:100%" />
+            <FluentSelect Label="Role" Items="@Roles.All" @bind-Value="addRole" Style="width:100%" />
+            <FluentSelect Label="Client (optional)" TOption="Client" Items="@clients"
+                          OptionText="@(c => c.Name)" OptionValue="@(c => c.Id.ToString())"
+                          Value="@(addClientId?.ToString() ?? "")" ValueChanged="@(v => addClientId = string.IsNullOrEmpty(v) ? null : int.Parse(v))" Style="width:100%" />
+            <FluentTextField Label="Temporary password" @bind-Value="addPassword" Placeholder="Leave blank to generate" Style="width:100%" />
+            <div class="span-2 actions">
+                <FluentButton Appearance="Appearance.Lightweight" OnClick="CancelAdd">Cancel</FluentButton>
+                <FluentButton Appearance="Appearance.Accent" OnClick="SubmitAdd" Disabled="@adding">Add user</FluentButton>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private UserScope? scope;
+    private List<UserRow>? users;
+    private List<Client> clients = [];
+    private bool loading = true;
+    private string? message;
+    private bool messageIsError;
+
+    private string? editingId;
+    private string editFullName = "", editRole = "";
+    private int? editClientId;
+    private bool editIsActive = true;
+
+    // Add form state
+    private string? deletePendingId;
+    private string? deletePendingName;
+
+    private bool showAdd;
+    private string addFullName = "", addEmail = "", addRole = Roles.ClientUser, addPassword = "";
+    private int? addClientId;
+    private string? addError;
+    private bool adding;
+
+    protected override async Task OnInitializedAsync()
+    {
+        scope = await Me.GetAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        users = await Svc.GetUsersAsync();
+        clients = await Svc.GetAllClientsAsync();
+        loading = false;
+    }
+
+    private bool IsLastSuperAdmin(UserRow u) => users!.Count(x => x.Role == Roles.SuperAdmin) == 1;
+
+    private void StartEdit(string id)
+    {
+        var u = users!.First(x => x.Id == id);
+        editingId = id;
+        editFullName = u.FullName;
+        editRole = u.Role;
+        editClientId = u.ClientId;
+        editIsActive = u.IsActive;
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        editFullName = editRole = "";
+        editClientId = null;
+        editIsActive = true;
+    }
+
+    private async Task Save(string id)
+    {
+        try
+        {
+            await Svc.UpdateUserAsync(id, editFullName, editRole, editClientId, editIsActive);
+            editingId = null;
+            message = "User saved.";
+            messageIsError = false;
+            await Load();
+        }
+        catch (InvalidOperationException ex)
+        {
+            message = ex.Message;
+            messageIsError = true;
+        }
+    }
+
+    private async Task ToggleActive(string id)
+    {
+        try
+        {
+            var u = users!.First(x => x.Id == id);
+            await Svc.UpdateUserAsync(id, u.FullName, u.Role, u.ClientId, !u.IsActive);
+            message = u.IsActive ? "User deactivated." : "User activated.";
+            messageIsError = false;
+            await Load();
+        }
+        catch (InvalidOperationException ex)
+        {
+            message = ex.Message;
+            messageIsError = true;
+        }
+    }
+
+    private void RequestDelete(string id)
+    {
+        var u = users!.First(x => x.Id == id);
+        deletePendingId = id;
+        deletePendingName = u.FullName;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (deletePendingId is null) return;
+        try
+        {
+            await Svc.DeleteUserAsync(deletePendingId);
+            deletePendingId = null;
+            deletePendingName = null;
+            message = "User deleted.";
+            messageIsError = false;
+            await Load();
+        }
+        catch (InvalidOperationException ex)
+        {
+            deletePendingId = null;
+            deletePendingName = null;
+            message = ex.Message;
+            messageIsError = true;
+        }
+    }
+
+    private void CancelDelete()
+    {
+        deletePendingId = null;
+        deletePendingName = null;
+    }
+
+    private void OpenAdd()
+    {
+        showAdd = true;
+        addFullName = addEmail = addPassword = "";
+        addRole = Roles.ClientUser;
+        addClientId = null;
+        addError = null;
+    }
+
+    private void CancelAdd() => showAdd = false;
+
+    private static string GeneratePassword()
+    {
+        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+        var rnd = new Random();
+        return new string(Enumerable.Range(0, 12).Select(_ => chars[rnd.Next(chars.Length)]).ToArray());
+    }
+
+    private async Task SubmitAdd()
+    {
+        addError = null;
+        adding = true;
+        try
+        {
+            await Svc.CreateUserAsync(addEmail, addFullName, addRole, addClientId,
+                string.IsNullOrWhiteSpace(addPassword) ? GeneratePassword() : addPassword);
+            showAdd = false;
+            message = "User added.";
+            messageIsError = false;
+            await Load();
+        }
+        catch (InvalidOperationException ex)
+        {
+            addError = ex.Message;
+        }
+        finally
+        {
+            adding = false;
+        }
+    }
+}

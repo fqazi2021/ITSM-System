@@ -62,17 +62,17 @@
               "target": "Package",
               "version": "[10.0.*, )"
             },
+            "Microsoft.EntityFrameworkCore.SqlServer": {
+              "target": "Package",
+              "version": "[10.0.*, )"
+            },
             "Microsoft.FluentUI.AspNetCore.Components": {
               "target": "Package",
               "version": "[4.*, )"
             },
             "Microsoft.FluentUI.AspNetCore.Components.Icons": {
               "target": "Package",
-              "version": "[4.*, )"
-            },
-            "Npgsql.EntityFrameworkCore.PostgreSQL": {
-              "target": "Package",
-              "version": "[10.0.*, )"
+              "version": "[5.1.0, )"
             }
           },
           "imports": [
