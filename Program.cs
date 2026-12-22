@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
-using Npgsql.EntityFrameworkCore.PostgreSQL;
 using ServiceDesk.Web.Components;
 using ServiceDesk.Web.Data;
 using ServiceDesk.Web.Services;
@@ -14,8 +13,8 @@ builder.Services.AddFluentUIComponents();
 
 // EF Core: a factory for Blazor components + a scoped context for ASP.NET Identity.
 var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("The 'Default' PostgreSQL connection string is missing.");
-builder.Services.AddDbContextFactory<AppDbContext>(o => o.UseNpgsql(connectionString));
+    ?? throw new InvalidOperationException("The 'Default' SQL Server connection string is missing.");
+builder.Services.AddDbContextFactory<AppDbContext>(o => o.UseSqlServer(connectionString));
 builder.Services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
